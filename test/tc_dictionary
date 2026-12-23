@@ -1,36 +1,51 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require 'test/unit'
-require 'colorize'
+require_relative 'test_helper'
 require 'zlib'
+require 'fileutils'
 
-# Dictionary Test
+# Dictionary Test uses Trigram-Based Spelling to detect non-standard words,
+# asserting that any unrecognized terms match the .dictionary whitelist.
 class TestDictionary < Test::Unit::TestCase
-  EGREP   = %q(egrep -o '[\]?[[:alpha:]]+')         # Extract words
-  SED_ESC = %q(sed 's/^[\].//')                     # Remove escaped character
-  SED_CC  = %q(sed 's/\\([a-z]\\)\\([A-Z]\\)/\1 \2/g') # Split camelCase
-  TR_NL   = %q(tr ' ' '\n')                         # One word per line
-  TR_LC   = "tr '[:upper:]' '[:lower:]'"            # Lowercase
-  SORT    = 'sort -u'                               # Sort and remove duplicates
-  WORDS   = "#{EGREP} | #{SED_ESC} | #{SED_CC} | #{TR_NL} | #{TR_LC} | #{SORT}"
-            .freeze
-  GLOB    = (Dir.glob('bin/*') + Dir.glob('lib/**/*.rb')).join(' ')
-  VALID   = Zlib::GzipReader.open('test/cons.gz').readlines.to_set(&:strip)
+  FILES = ['README.md', *Dir.glob('bin/*'), *Dir.glob('lib/**/*.rb')].freeze
+  VALID = Zlib::GzipReader.open('test/cons.gz') { it.readlines.to_set(&:strip) }
 
   def test_dictionary
-    unrecognized = `cat README.md #{GLOB} | #{WORDS}`
-                   .lines.map(&:strip).select { unrecognized?(it) }
-    File.open('tmp/dictionary', 'w') { it.puts unrecognized }
-    diff = `colordiff .dictionary tmp/dictionary`.strip
-    diff.empty? or flunk "#{'Dictionary changed:'.colorize(:blue)}\n#{diff}"
+    FileUtils.mkdir_p('tmp')
+    unrecognized = words_from_files.select { unrecognized?(it) }.sort
+    File.open('tmp/.dictionary', 'w') { it.puts unrecognized }
+    diff = diff_output('.dictionary', 'tmp/.dictionary')
+    assert_empty(diff, "#{'Dictionary changed:'.colorize(:blue)}\n#{diff}")
   end
 
   private
 
+  ### Trigram-Based Spelling ###
   # Note that `.all?` is true if not iterated.
   # If word.length<3, the word is assumed good.
   def unrecognized?(word)
     !word.chars.each_cons(3).all? { VALID.include? it.join }
+  end
+
+  def words_from_files
+    FILES.flat_map do |path|
+      next [] unless File.file?(path)
+
+      extract_words(File.read(path))
+    end.uniq
+  end
+
+  # Extracts normalized words from code and documentation text:
+  # 1. Splits camelCase and PascalCase into separate words.
+  # 2. Scans for alphabetical tokens, optionally prefixed with backslash.
+  # 3. Strips escape prefixes (e.g. hex escapes).
+  # 4. Discards empty tokens and downcases to lowercase words.
+  def extract_words(text)
+    text.gsub(/([a-z])([A-Z])/, '\1 \2')
+        .scan(/\\?[a-zA-Z]+/)
+        .map { it.start_with?('\\') ? it[2..] : it }
+        .reject(&:empty?)
+        .map(&:downcase)
   end
 end

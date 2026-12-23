@@ -1,0 +1,126 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative 'test_helper'
+
+# Lints require, require_relative, autoload, and `# wile: require`
+# statements to ensure compatibility with Wile's dependency scraper.
+class TestDependencyScrapes < Test::Unit::TestCase
+  DIRECTIVE = /^\s*#\s*wile:\s*require\b/
+  VALID_DIRECTIVE = /^\s*# wile: require '\w[-\w.]*(,\w[-\w.]*)*'$/
+  OS_DIRECTIVE = /^\s*#\s*wile:\s*os\b/
+  VALID_OS_DIRECTIVE = /^\s*# wile: os `\w[-\w.]*(,\w[-\w.]*)*`( permit)?$/
+  DOUBLE_QUOTE_REQUIRE = /\brequire(_relative)?\s*"/
+  AUTOLOAD_CONST = /\bautoload\s+['"][A-Z]/
+  AUTOLOAD_DOUBLE_QUOTE = /\bautoload\s+:\w+,\s*"/
+
+  def test_require_lines
+    errors = ruby_files.flat_map { check_file(it) }
+    assert_empty errors, "Malformed require lines:\n#{errors.join("\n").red}"
+  end
+
+  def test_valid_lines
+    assert_nil chk("require 'json'")
+    assert_nil chk("require_relative 'test_helper'")
+    assert_nil chk('require_relative "tasks/\#{task}"')
+    assert_nil chk("autoload :JSON, 'json'")
+    assert_nil chk("autoload :Run, File.join(__dir__, 'run')")
+  end
+
+  def test_valid_directive_lines
+    assert_nil chk("# wile: require 'tmuxinator'")
+    assert_nil chk("# wile: require 'reek,rubocop'")
+    assert_nil chk('# wile: os `diff`')
+    assert_nil chk('# wile: os `diff,apt-get`')
+    assert_nil chk('# wile: os `curl` permit')
+  end
+
+  def test_invalid_require_lines
+    assert_match 'must use single quotes', chk('require "json"')
+    assert_match 'must use single quotes', chk('require_relative "test_helper"')
+    assert_match 'must use single quotes', chk('# wile: require "tmuxinator"')
+    assert_match "must not contain '/'",
+                 chk("# wile: require 'irbtools/configure'")
+    assert_match 'malformed', chk('# wile: require tmuxinator')
+    assert_match 'malformed', chk("#   wile:   require   'colora'")
+    assert_match 'malformed', chk("# wile: require 'reek, rubocop'")
+  end
+
+  def test_invalid_os_directive_lines
+    assert_match 'must use backticks', chk("# wile: os 'diff'")
+    assert_match 'must use backticks', chk('# wile: os "diff"')
+    assert_match 'malformed', chk('# wile: os diff')
+    assert_match 'malformed', chk('#   wile:   os   `dpkg-query`')
+    assert_match 'malformed', chk('# wile: os `diff, apt-get`')
+    assert_match 'malformed', chk('# wile: os `curl` bogus')
+  end
+
+  def test_invalid_autoload_lines
+    assert_match 'constant must be a symbol', chk("autoload 'JSON', 'json'")
+    assert_match 'must use single quotes', chk('autoload :JSON, "json"')
+  end
+
+  private
+
+  def chk(line) = check_line('f.rb', 1, line)
+
+  def ruby_files
+    files = super.reject { it.end_with?('tc_dependency_scrapes') }
+    files << '.irbrc' if File.file?('.irbrc')
+    files
+  end
+
+  def check_file(filename)
+    File.readlines(filename).filter_map.with_index(1) do |line, lineno|
+      check_line(filename, lineno, line)
+    end
+  end
+
+  def check_line(filename, lineno, line)
+    return check_wile_directive(filename, lineno, line) if line.match?(/^\s*#/)
+
+    check_code_line(filename, lineno, line)
+  end
+
+  def check_wile_directive(filename, lineno, line)
+    return check_directive(filename, lineno, line) if line.match?(DIRECTIVE)
+
+    check_os_directive(filename, lineno, line) if line.match?(OS_DIRECTIVE)
+  end
+
+  def check_code_line(filename, lineno, line)
+    if line.match?(DOUBLE_QUOTE_REQUIRE)
+      return if line.include?('#{')
+
+      "#{filename}:#{lineno}: require must use single quotes: #{line.strip}"
+    elsif line.match?(/\bautoload\b/)
+      check_autoload(filename, lineno, line)
+    end
+  end
+
+  def check_autoload(filename, lineno, line)
+    if line.match?(AUTOLOAD_CONST)
+      "#{filename}:#{lineno}: autoload constant must be a symbol"
+    elsif line.match?(AUTOLOAD_DOUBLE_QUOTE) && !line.include?('#{')
+      "#{filename}:#{lineno}: autoload must use single quotes"
+    end
+  end
+
+  def check_directive(filename, lineno, line)
+    if line.include?('"')
+      "#{filename}:#{lineno}: # wile: require must use single quotes"
+    elsif line.include?('/')
+      "#{filename}:#{lineno}: # wile: require must not contain '/'"
+    elsif !line.match?(VALID_DIRECTIVE)
+      "#{filename}:#{lineno}: # wile: require malformed: #{line.strip}"
+    end
+  end
+
+  def check_os_directive(filename, lineno, line)
+    if line.include?("'") || line.include?('"')
+      "#{filename}:#{lineno}: # wile: os must use backticks"
+    elsif !line.match?(VALID_OS_DIRECTIVE)
+      "#{filename}:#{lineno}: # wile: os malformed: #{line.strip}"
+    end
+  end
+end

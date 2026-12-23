@@ -1,0 +1,21 @@
+---
+include:
+- Rakefile
+- Gemfile
+- "*.gemspec"
+- "**/*.rb"
+exclude:
+- spec/**/*
+- test/**/*
+- vendor/**/*
+- ".bundle/**/*"
+- cache/**/*
+- tmp/**/*
+- wiki/**/*
+require: []
+domains: []
+reporters:
+formatter:
+require_paths: []
+plugins: []
+max_files: 5000

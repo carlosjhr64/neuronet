@@ -1,8 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require 'test/unit'
-require 'colorize'
+require_relative 'test_helper'
 
 README      = 'README.md'
 ROCKET      = /\s*#=>\s*/
@@ -11,8 +10,8 @@ DECLARATION = /\s*#!>\s*/
 BINDING     = binding
 
 # README.md validations
-class TestReadmeRocketTest < Test::Unit::TestCase
-  def test_readme_rocket_test
+class TestReadmeRocketCheck < Test::Unit::TestCase
+  def test_readme_rocket_check
     return unless File.exist? README
 
     step_thru_readme do |expected, actual, message|
@@ -22,8 +21,8 @@ class TestReadmeRocketTest < Test::Unit::TestCase
         assert_equal(expected, actual, message)
       end
     end
-  rescue StandardError => e
-    flunk e.message
+  rescue ScriptError, StandardError => e
+    flunk e.message.red
   end
 
   private
@@ -46,13 +45,21 @@ class TestReadmeRocketTest < Test::Unit::TestCase
     completes_successfully unless @script.empty?
   end
 
+  def completes_successfully
+    BINDING.eval(@script)
+  rescue ScriptError, StandardError => e
+    flunk "#{@line_number}: #{e.message}".red
+  ensure
+    @script.clear
+  end
+
   def ruby_code?
-    # Are we ruby yet?
     case @line
     when /^```ruby\b/
       @ruby = true
       return false
-    when /^```$/
+    when /^```\s*$/
+      completes_successfully unless @script.empty?
       @ruby = false
     end
     @ruby
@@ -68,13 +75,6 @@ class TestReadmeRocketTest < Test::Unit::TestCase
     false
   end
 
-  def script_ready?
-    # Build up script
-    @script << @line unless @line.match?(/^\s*#/)
-    # Ready to do something?
-    ROCKET.match?(@line) || MATCH.match?(@line)
-  end
-
   def step_thru_script
     while (@line = @lines.shift)
       @line_number += 1
@@ -82,17 +82,20 @@ class TestReadmeRocketTest < Test::Unit::TestCase
       break if declaration_break?
       next unless script_ready?
 
-      # OK, do it!
       eval_script
       reset_expected_actual
-      # Report it
       yield
     end
   end
 
+  def script_ready?
+    @script << @line unless @line.match?(/^\s*#/)
+    ROCKET.match?(@line) || MATCH.match?(@line)
+  end
+
   def eval_script
     @actual = BINDING.eval(@script)
-  rescue StandardError => e
+  rescue ScriptError, StandardError => e
     @actual = e.message.red
   ensure
     @script.clear
@@ -112,18 +115,14 @@ class TestReadmeRocketTest < Test::Unit::TestCase
     end
   end
 
-  def reset_actual(str = @actual.to_s)
+  def reset_actual(str = @actual.to_s.uncolorize)
+    ins = @actual.inspect
+    fallback = @actual.is_a?(String) ? str : ins
     @actual = case @expected
-              when Regexp
-                @expected.match?(str) ? str : @actual.inspect
-              else
-                @expected == str ? str : @actual.inspect
+              when Regexp then @expected.match?(str) ? str : fallback
+              when str then str
+              when ins then ins
+              else fallback
               end
-  end
-
-  def completes_successfully
-    BINDING.eval(@script)
-  ensure
-    @script.clear
   end
 end

@@ -1,29 +1,20 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require 'test/unit'
-require 'colorize'
-# Also:
-# require 'rubocop'
+require_relative 'test_helper'
+# wile: require 'rubocop'
+# wile: os `rubocop`
 
 # Rubocop Tests
 class TestRuboCop < Test::Unit::TestCase
-  RUBOCOP = 'rubocop --format quiet --config .rubocop.yml'
-  def test_rubycop
-    files = `git ls-files`
-            .lines.map(&:chomp)
-            .select { /\.rb$/.match?(it) || _bang_ruby?(it) }
-            .join(' ')
-    flunk 'Busted by Rubocop!'.red unless system("#{RUBOCOP} #{files}")
-  end
+  RUBOCOP_OPTIONS = %w[--format quiet --config .rubocop.yml].freeze
 
-  private
+  def test_rubocop
+    files = ruby_files.reject { it.start_with?('cache/') }
+    flunk 'No files found for rubocop scan!'.red if files.empty?
 
-  def _bang_ruby?(filename)
-    return false if /\.\w*$/.match?(filename) ||
-                    File.directory?(filename) ||
-                    !File.executable?(filename)
-
-    /^#!.*\bruby$/.match? File.read(filename, 80).lines[0].rstrip
+    res = system('rubocop', *RUBOCOP_OPTIONS, *files)
+    flunk 'rubocop command not found!'.red if res.nil?
+    flunk 'Busted by Rubocop!'.red unless res
   end
 end

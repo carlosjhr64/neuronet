@@ -1,6 +1,9 @@
-TODO.*
+/TODO.*
 *.swp
-pkg
-tags
-tmp
-.git-backup-*
+/pkg/*.gem
+/tags
+tmp/*
+!tmp/README.md
+/.cache
+/.config
+/wiki

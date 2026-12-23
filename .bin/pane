@@ -1,10 +1,48 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-pane = ENV.fetch('TMUX_PANE', nil) or exit
-pane = pane[1..].to_i
+# wile: os `agy,clear,colora,git,ncal,rubocop,tmux,wile`
+
+HELP = <<~HELP
+  ## pane ##
+  Per-pane dashboard and command runner for the Wile tmux workstation.
+  Clears the screen and displays the assigned task or executes a command.
+  Meant to be run by `panes` (`.bin/panes`).
+
+  Usage:
+    pane [<n>] [<cmd>]
+    pane [<cmd>]
+    pane [-h | --help]
+
+  Arguments:
+    <n>     - Target pane index (0..10). If omitted, detects the current pane
+              from tmux.
+    <cmd>   - Optional command to execute. If omitted, runs the assigned
+              preset dashboard for that pane.
+
+  Presets:
+     0  # Git Diff: (colora)       6  wile todo
+     1  # Git Status:              7  ncal -B 1 -A 1
+     2  # Lexicon:                 8  wile nvim --list
+     3  # Dictionary:              9  # Git Log: (last 7 commits)
+     4  # Rubocop:                10  agy -c
+     5  (unassigned)           other  #<n> alone
+HELP
+
+if ARGV.any? { it.start_with?('-') }
+  puts HELP
+  exit(ARGV == ['-h'] || ARGV == ['--help'] ? 0 : 64)
+end
+
+pane = ARGV.first&.match?(/^\d+$/) ? ARGV.shift.to_i : nil
+pane ||= `tmux display-message -p '#P'`.to_i
+
+cmd = ARGV.join(' ')
+cmd = nil if cmd.empty?
 
 require 'colorize'
+# wile: require 'colora'
+# wile: require 'rubocop'
 
 def blue(string)
   puts string.blue
@@ -15,38 +53,47 @@ def clear
 end
 
 clear
-case pane
-when 1
-  blue '# Git Diff:'
-  system('colora')
-when 2
-  blue '# Git Status:'
-  system('git status')
-when 3
-  blue '# Lexicon:'
-  system('wile lexicon --check')
-when 4
-  blue '# Dictionary:'
-  system('wile dictionary --check')
-when 5
-  blue '# Rubocop:'
-  system('rubocop bin lib')
-when 8
-  system('ncal -B 1 -A 1')
-when 9
-  system('wile nvim --list')
-when 10
-  system('wile todo')
-when 11
-  blue '# Git Log:'
-  n = -1
-  `git log --oneline --name-only -n 10`.each_line do |line|
-    if (mdt = /^([a-f0-9]{7})(.*)$/.match(line))
-      puts "#{n += 1}: ".bold + mdt[1].magenta + mdt[2].blue
-    else
-      puts line
-    end
-  end
+if cmd
+  blue "# #{cmd}:"
+  system(cmd) # permit
 else
-  blue "##{pane}"
+  case pane
+  when 0
+    blue '# Git Diff:'
+    # - colora: Terminal colorizer utility for diffs and logs
+    system('colora')
+  when 1
+    blue '# Git Status:'
+    system('git status')
+  when 2
+    blue '# Lexicon:'
+    system('wile lexicon --check')
+  when 3
+    blue '# Dictionary:'
+    system('wile dictionary --check')
+  when 4
+    blue '# Rubocop:'
+    system('rubocop bin lib')
+  when 6
+    system('wile todo')
+  when 7
+    system('ncal -B 1 -A 1')
+  when 8
+    system('wile nvim --list')
+  when 9
+    blue '# Git Log:'
+    n = -1
+    `git log --oneline --name-only --abbrev=7 -n 7`.each_line do |line|
+      if (mdt = /^([a-f0-9]{7})(.*)$/.match(line))
+        puts "#{n += 1}: ".bold + mdt[1].magenta + mdt[2].blue
+      else
+        puts line
+      end
+    end
+  when 10
+    # - agy: Antigravity AI coding assistant (-c continues active session)
+    system('agy -c')
+  else
+    blue "##{pane}"
+  end
 end

@@ -1,14 +1,17 @@
 ^(
-  (\.)           |
-  (\w+\.gemspec) |
-  (cucumber\.)   |
-  (examples/)    |
-  (features/)    |
-  (Gemfile)      |
-  (History\.)    |
-  (img/)         |
-  (sig/)         |
-  (test/)        |
-  (tmp/)         |
-  (TODO\.)
+  (\.(?!version$)) | # Exclude all dot files except .version
+  (bin/bootstrap)  | # Executables not to be packaged
+  (bin/maint)      |
+  (examples/)      | # Exclude Git page demos:
+  (img/)           |
+  (\w+\.gemspec)   | # Exclude development and repo maintenance files:
+  (Gemfile)        |
+  (History\.)      |
+  (pkg/)           |
+  (sig/)           |
+  (test/)          |
+  (tmp/)           |
+  (TODO\.)         |
+  (cucumber\.)     | ## Cucumber files:
+  (features/)
 )

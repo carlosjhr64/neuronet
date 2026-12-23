@@ -1,18 +1,34 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require 'test/unit'
-require 'colorize'
-# The gem 'parser' provides `ruby-parse`
-# require 'parser'
+require_relative 'test_helper'
+require 'fileutils'
+# wile: require 'parser'
+# wile: os `ruby-parse`
 
-# Lexicon Test
+# Lexicon Test scans the codebase AST for symbols and identifiers,
+# asserting that the vocabulary matches the committed .lexicon whitelist.
 class TestLexicon < Test::Unit::TestCase
-  GLOB = (Dir.glob('bin/*') + Dir.glob('lib/**/*.rb')).join(' ')
-  ADD_TO_LEXI = %q(egrep -o ':@?\w+' | egrep -o '\w+' | sort -u > tmp/lexicon)
+  FILES = [*Dir.glob('bin/*'), *Dir.glob('lib/**/*.rb')].freeze
+
   def test_lexicon
-    system "ruby-parse #{GLOB} | #{ADD_TO_LEXI}"
-    diff = `colordiff .lexicon tmp/lexicon`.strip
-    diff.empty? or flunk "#{'Code lexicon changed:'.colorize(:blue)}\n#{diff}"
+    FileUtils.mkdir_p('tmp')
+    File.open('tmp/.lexicon', 'w') { it.puts(lexicon_words) }
+    diff = diff_output('.lexicon', 'tmp/.lexicon')
+    assert_empty(diff, "#{'Code lexicon changed:'.colorize(:blue)}\n#{diff}")
+  end
+
+  private
+
+  def lexicon_words
+    files = FILES.select { File.file?(it) }
+    flunk 'No files found for lexicon scan!'.red if files.empty?
+
+    output = IO.popen(['ruby-parse', *files], err: File::NULL, &:read)
+    extract_lexicon(output)
+  end
+
+  def extract_lexicon(text)
+    text.scan(/:@?(\w+)/).flatten.uniq.sort
   end
 end
