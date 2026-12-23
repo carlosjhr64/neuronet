@@ -5,7 +5,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestConnection < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_connection_nil
     neuron = Neuronet::Neuron.new
     weight = 0.0
@@ -19,5 +19,4 @@ class TestConnection < Test::Unit::TestCase
     connection.weight = 2.0
     assert_equal connection.value, 1.0
   end
-  # rubocop: enable Metrics
 end

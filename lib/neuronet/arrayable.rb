@@ -4,6 +4,8 @@ module Neuronet
   # Arrayable avoids explicit `to_a` calls for common Array methods.
   module Arrayable
     def each(&blk) = to_a.each { blk[it] }
+
+    # :reek:UncommunicativeVariableName
     def each_with_index(&blk) = to_a.each_with_index { |n, i| blk[n, i] }
     def [](index) = to_a[index]
     def map(&) = to_a.map(&)

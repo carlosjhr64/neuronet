@@ -6,7 +6,7 @@ require 'colorize'
 require 'neuronet'
 
 # rubocop: disable Metrics
-# rubocop: disable Style/FormatString
+# rubocop: disable-next Style/FormatString
 class TestEpsilon < Test::Unit::TestCase
   EPSILON = 0.5**13
 
@@ -167,5 +167,4 @@ class TestEpsilon < Test::Unit::TestCase
     end
   end
 end
-# rubocop: enable Style/FormatString
 # rubocop: enable Metrics

@@ -5,7 +5,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestInputLayer < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_input_layer
     a = Neuronet::InputLayer.new(3)
     b = Neuronet::MiddleLayer.new(2)
@@ -18,5 +18,4 @@ class TestInputLayer < Test::Unit::TestCase
     assert_equal(a.map { it.activation.round(2) }, [0.73, 0.5, 0.27])
     refute a.respond_to? :update
   end
-  # rubocop: enable Metrics
 end

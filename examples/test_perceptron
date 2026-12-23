@@ -27,7 +27,7 @@ MAP = {
   '1,1' => 'd'
 }.freeze
 
-# rubocop: disable Metrics, Layout
+# rubocop: disable-next Metrics, Layout
 def show_ff
   FF.each_with_index do |layer, i|
     layer.each_with_index do |neuron, j|
@@ -40,7 +40,6 @@ def show_ff
   end
   puts
 end
-# rubocop: enable Metrics, Layout
 
 def rnd
   (rand + rand + rand) - (rand + rand + rand)

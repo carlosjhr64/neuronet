@@ -8,6 +8,7 @@ module Neuronet
 
     # Set layer to roughly mirror it's input.
     # Input should be the same size as the layer.
+    # :reek:FeatureEnvy
     def mirror(sign = 1.0)
       each_with_index do |neuron, index|
         neuron.bias = sign * BZERO
@@ -17,6 +18,7 @@ module Neuronet
 
     # Doubles up the input both mirroring and anti-mirroring it.
     # The layer should be twice the size of the input.
+    # :reek:FeatureEnvy
     def antithesis
       sign = 1.0
       each_with_index do |neuron, index|
@@ -28,6 +30,9 @@ module Neuronet
 
     # Sums two corresponding input neurons above each neuron in the layer.
     # Input should be twice the size of the layer.
+    # :reek:FeatureEnvy
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
     def synthesis(sign = 1.0)
       semi = sign * WONE / 2.0
       each_with_index do |neuron, index|
@@ -40,6 +45,7 @@ module Neuronet
     end
 
     # Set layer to average input.
+    # :reek:TooManyStatements
     def average(sign = 1.0)
       bias = sign * BZERO
       each do |neuron|

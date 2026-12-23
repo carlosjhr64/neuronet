@@ -5,7 +5,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestInputNeuron < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_input_neuron
     a = Neuronet::InputNeuron.new
     assert_nil a.bias
@@ -20,5 +20,4 @@ class TestInputNeuron < Test::Unit::TestCase
     assert_nil a.backpropagate(rand) # hard-coded nil on anything
     refute a.respond_to? :update
   end
-  # rubocop: enable Metrics
 end

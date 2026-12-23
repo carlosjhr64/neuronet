@@ -8,7 +8,7 @@ module Neuronet
     include Trainable
     include Arrayable
 
-    # rubocop: disable Metrics
+    # rubocop:disable-next Metrics
     def initialize(*sizes, input_neuron: InputNeuron,
                    middle_neuron: MiddleNeuron,
                    output_neuron: OutputNeuron)
@@ -25,7 +25,6 @@ module Neuronet
       end
       @output_layer.connect(previous)
     end
-    # rubocop: enable Metrics
 
     attr_reader :input_layer, :hidden_layers, :output_layer
 

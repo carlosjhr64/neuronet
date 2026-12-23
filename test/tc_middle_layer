@@ -5,7 +5,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestMiddleLayer < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_middle_layer
     a = Neuronet::MiddleLayer.new(3)
     b = Neuronet::InputLayer.new(2)
@@ -22,5 +22,4 @@ class TestMiddleLayer < Test::Unit::TestCase
     v = Neuronet::Squash.squash(Neuronet::Squash.squash(1.0))
     assert_equal n0.activation, v
   end
-  # rubocop: enable Metrics
 end

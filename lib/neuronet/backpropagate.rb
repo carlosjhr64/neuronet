@@ -15,12 +15,16 @@ module Neuronet
     end
 
     # rubocop: disable Style/NestedTernaryOperator
+    # :reek:UncommunicativeVariableName
     def update_bias(error)
       bmax = Config.bias_clamp
       b = bias + error
       self.bias = b.abs > bmax ? (b.positive? ? bmax : -bmax) : b
     end
 
+    # :reek:FeatureEnvy
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
     def update_connections(error)
       wmax = Config.weight_clamp
       connections.each do |c|
@@ -32,6 +36,7 @@ module Neuronet
     end
     # rubocop: enable Style/NestedTernaryOperator
 
+    # :reek:UncommunicativeVariableName
     def reset_backpropagated!
       return unless @backpropagated
 

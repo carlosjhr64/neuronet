@@ -2,6 +2,7 @@
 
 module Neuronet
   # Input Neuron
+  # :reek:MissingSafeMethod
   class InputNeuron
     include NeuronStats
     include Squash

@@ -9,15 +9,14 @@ require 'neuronet'
 # Just doing some unit sanity checks.
 class TestPerceptron < Test::Unit::TestCase
   def test_perceptron_raises
-    # rubocop: disable Lint
+    # rubocop: disable-next Lint
     e = assert_raise(ArgumentError) do
       nd = Neuronet::Perceptron.new(3, 3, 3)
     end
-    # rubocop: enable Lint
     assert_equal e.message, 'wrong number of arguments (given 3, expected 2)'
   end
 
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_perceptron
     nd = Neuronet::Perceptron.new(5, 3)
     # right classes
@@ -35,5 +34,4 @@ class TestPerceptron < Test::Unit::TestCase
     assert layers[0].is_a? Neuronet::InputLayer
     assert layers[1].is_a? Neuronet::OutputLayer
   end
-  # rubocop: enable Metrics
 end

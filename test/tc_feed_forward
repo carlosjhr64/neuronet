@@ -9,15 +9,14 @@ require 'neuronet'
 # Just doing some unit sanity checks.
 class TestFeedForward < Test::Unit::TestCase
   def test_feed_forward_raises
-    # rubocop: disable Lint
+    # rubocop: disable-next Lint
     e = assert_raise(RuntimeError) do
       nd = Neuronet::FeedForward.new(3, 3)
     end
-    # rubocop: enable Lint
     assert_equal e.message, 'Need at least 3 layers'
   end
 
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_feed_forward
     nd = Neuronet::FeedForward.new(3, 6, 2)
     # right classes
@@ -39,5 +38,4 @@ class TestFeedForward < Test::Unit::TestCase
     assert layers[1].is_a? Neuronet::Layer
     assert layers[2].is_a? Neuronet::Layer
   end
-  # rubocop: enable Metrics
 end

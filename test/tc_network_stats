@@ -16,7 +16,7 @@ class TestNetworkStats < Test::Unit::TestCase
     (rand + rand + rand) - (rand + rand + rand)
   end
 
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_njus
     nd = Neuronet::Deep.new(3, 3, 3, 3)
     nd[1..].each do |layer|
@@ -30,5 +30,4 @@ class TestNetworkStats < Test::Unit::TestCase
     avg = njus.sum / 3.0
     assert avg.between?(2.03, 6.07) # very likely true
   end
-  # rubocop: enable Metrics
 end

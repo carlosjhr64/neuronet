@@ -2,6 +2,7 @@
 
 module Neuronet
   # Output Neuron
+  # :reek:Attribute
   class OutputNeuron
     include NeuronStats
     include Backpropagate

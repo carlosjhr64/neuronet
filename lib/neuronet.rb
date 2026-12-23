@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 # Neuronet
+# :reek:IrresponsibleModule
 module Neuronet
   VERSION = '9.0.261223'
 

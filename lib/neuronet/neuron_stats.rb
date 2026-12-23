@@ -30,7 +30,8 @@ module Neuronet
     # See the [wiki](https://github.com/carlosjhr64/neuronet/wiki)
     # See also test/tc_epsilon:
     #     https://github.com/carlosjhr64/neuronet/blob/master/test/tc_epsilon
-    # rubocop: disable Metrics
+    # rubocop:disable-next Metrics
+    # :reek:UncommunicativeVariableName
     def nju
       return 0.0 if connections.empty?
 
@@ -41,6 +42,5 @@ module Neuronet
         connection.weight * a * (1.0 - a) * nju
       end
     end
-    # rubocop: enable Metrics
   end
 end

@@ -7,6 +7,7 @@ module Neuronet
       pairs.shuffle.each { |inputs, targets| train(inputs, targets, nju:) }
     end
 
+    # :reek:TooManyStatements
     def train(inputs, targets, nju:)
       actuals = self * inputs
       errors = targets.zip(actuals).map { |target, actual| target - actual }
@@ -15,6 +16,9 @@ module Neuronet
       neuron.backpropagate!(error / nju)
     end
 
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
+    # :reek:UtilityFunction
     def pivot(errors)
       error = index = 0.0
       errors.each_with_index do |e, i|
@@ -26,6 +30,8 @@ module Neuronet
       [error, index]
     end
 
+    # :reek:NestedIterators
+    # :reek:UncommunicativeVariableName
     def sum_of_squared_errors(pairs)
       pairs.sum do |inputs, targets|
         actuals = self * inputs

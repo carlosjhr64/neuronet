@@ -6,7 +6,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestLayerPresets < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_mirror
     np = Neuronet::Perceptron.new(3, 3)
     np.output_layer.mirror
@@ -23,7 +23,6 @@ class TestLayerPresets < Test::Unit::TestCase
     values = np * [-1, 0, 1]
     assert_equal values, [1, 0, -1] # anti-mirrors
   end
-  # rubocop: enable Metrics
 
   def test_antithesis
     np = Neuronet::Perceptron.new(3, 6)

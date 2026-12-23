@@ -29,7 +29,7 @@ PAIRS = [
 
 # Verify we have all possible combinations in PAIRS.
 # Many tests just sanity checks:
-# rubocop: disable Metrics
+# rubocop: disable-next Metrics
 def verify_pairs!
   raise unless PAIRS.size == 4 # 2**2
 
@@ -55,7 +55,6 @@ def verify_pairs!
   raise unless columns.all? { it.size == 4 }
   raise unless columns.uniq.size == 16 # all unique columns
 end
-# rubocop: enable Metrics
 verify_pairs!
 
 def benchmarking(ffn, msg)
@@ -67,9 +66,8 @@ def benchmarking(ffn, msg)
   end
   elapsed = Time.now - start
   ips = iterations / elapsed
-  # rubocop: disable Layout
+  # rubocop: disable-next Layout
   puts "#{msg}  Time: #{elapsed.round(2)}  Iterations: #{iterations}  I/T: #{ips.round}"
-  # rubocop: enable Layout
   elapsed
 end
 
@@ -110,7 +108,7 @@ def ffn_nju_initial_report
   [nju, max].max
 end
 
-# rubocop: disable Metrics
+# rubocop: disable-next Metrics
 def avg_stdev(times)
   n = times.size
   raise 'times.size must be at least 2' if n < 2
@@ -125,7 +123,6 @@ def avg_stdev(times)
   stdev = Math.sqrt((sum2 - ((sum * sum) / n)) / (n - 1))
   [mean, stdev]
 end
-# rubocop: enable Metrics
 
 def ffn_nju_final_report(times, ffn)
   puts "Used NJU = #{NJU}"
@@ -137,9 +134,8 @@ def ffn_nju_final_report(times, ffn)
   size = times.size
   t_avg, t_stdev = avg_stdev(times)
   t_avg_stdev = t_stdev / Math.sqrt(size)
-  # rubocop: disable Layout
+  # rubocop: disable-next Layout
   puts "Avg(best #{size}) times: #{t_avg.round(2)} ± #{t_avg_stdev.round(2)}(1σ̄)"
-  # rubocop: enable  Layout
 end
 
 puts

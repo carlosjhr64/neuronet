@@ -5,7 +5,11 @@ module Neuronet
   # Human-readable, compact, excludes activations.
   module Exportable
     # Writes serialized network to writer(from self).
-    # rubocop: disable Metrics
+    # rubocop:disable-next Metrics
+    # :reek:FeatureEnvy
+    # :reek:NestedIterators
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
     def export(writer)
       sizes = map(&:size)
       writer.puts "# #{self.class}"
@@ -24,13 +28,17 @@ module Neuronet
         end
       end
     end
-    # rubocop: enable Metrics
 
     def export_to_file(filename) = File.open(filename, 'w') { export it }
     def import_from_file(filename) = File.open(filename, 'r') { import it }
 
     # Reads and validates serialized network from reader to set self.
-    # rubocop: disable Metrics
+    # rubocop:disable-next Metrics
+    # :reek:DuplicateMethodCall
+    # :reek:NestedIterators
+    # :reek:NilCheck
+    # :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
     def import(reader)
       gets_data = lambda do |reader|
         return nil unless (line = reader.gets)
@@ -62,6 +70,5 @@ module Neuronet
       end
       raise 'Expected end of file.' unless gets_data[reader].nil?
     end
-    # rubocop: enable Metrics
   end
 end

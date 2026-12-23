@@ -12,18 +12,21 @@ class TestTrainable < Test::Unit::TestCase
       Neuronet::MLP,
       Neuronet::Deep,
       Neuronet::FeedForward
+      # rubocop:disable-next Style/ModuleMemberExistenceCheck
     ].all? { it.instance_methods.include? :pairs })
     assert([
       Neuronet::Perceptron,
       Neuronet::MLP,
       Neuronet::Deep,
       Neuronet::FeedForward
+      # rubocop:disable-next Style/ModuleMemberExistenceCheck
     ].all? { it.instance_methods.include? :train })
     assert([
       Neuronet::Perceptron,
       Neuronet::MLP,
       Neuronet::Deep,
       Neuronet::FeedForward
+      # rubocop:disable-next Style/ModuleMemberExistenceCheck
     ].all? { it.instance_methods.include? :pivot })
   end
 
@@ -80,7 +83,7 @@ class TestTrainable < Test::Unit::TestCase
     [[3, 1, -4],  [-3, 6, -3]]
   ].freeze
 
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_sum_of_squared_errors
     tsse = TestSSE.new
     sse = tsse.sum_of_squared_errors(TEST_SSE)
@@ -96,5 +99,4 @@ class TestTrainable < Test::Unit::TestCase
     end
     assert_equal sse, sum
   end
-  # rubocop: enable Metrics
 end

@@ -5,7 +5,7 @@ require 'test/unit'
 require 'stringio'
 require 'neuronet'
 
-# rubocop: disable Metrics
+# rubocop: disable-next Metrics
 class TestExportable < Test::Unit::TestCase
   EXPORT = <<~EXPORT
     # Neuronet::FeedForward
@@ -88,6 +88,7 @@ class TestExportable < Test::Unit::TestCase
             Neuronet::MLP,
             Neuronet::Deep,
             Neuronet::FeedForward].all? do |klass|
+             # rubocop:disable-next Style/ModuleMemberExistenceCheck
              klass.instance_methods.include?(:export_to_file) &&
              klass.instance_methods.include?(:import_from_file)
            end)
@@ -138,4 +139,3 @@ class TestExportable < Test::Unit::TestCase
     assert_equal e.message, 'Expected end of file.'
   end
 end
-# rubocop: enable Metrics

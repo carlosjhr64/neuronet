@@ -3,6 +3,7 @@
 module Neuronet
   # Neuron represents a single node in a neural network.
   # It holds @activation, @bias, and incoming @connections.
+  # :reek:Attribute
   class Neuron
     # [nju computation](neuron_stats.rb)
     include NeuronStats

@@ -2,6 +2,7 @@
 
 module Neuronet
   # Perceptron
+  # :reek:IrresponsibleModule
   class Perceptron
     include NetworkStats
     include Exportable

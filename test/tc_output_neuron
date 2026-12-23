@@ -5,7 +5,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestNeuron < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_output_neuron
     a = Neuronet::OutputNeuron.new
     assert_equal a.bias, 0.0
@@ -25,5 +25,4 @@ class TestNeuron < Test::Unit::TestCase
     refute a.respond_to? :update
     assert_equal a.value, v
   end
-  # rubocop: enable Metrics
 end

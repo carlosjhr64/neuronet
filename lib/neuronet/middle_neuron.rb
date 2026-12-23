@@ -2,6 +2,7 @@
 
 module Neuronet
   # Middle Neuron
+  # :reek:Attribute
   class MiddleNeuron
     include NeuronStats
     include Backpropagate

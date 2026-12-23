@@ -5,7 +5,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestNeuron < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_neuron
     a = Neuronet::Neuron.new
     assert_equal a.bias, 0.0
@@ -27,5 +27,4 @@ class TestNeuron < Test::Unit::TestCase
     v = Neuronet::Squash.squash(v)
     assert_equal a.activation, v
   end
-  # rubocop: enable Metrics
 end

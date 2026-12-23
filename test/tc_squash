@@ -5,7 +5,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestSquash < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_squash
     a = Neuronet::Squash.squash(0.0)
     assert_equal a, 0.5
@@ -19,5 +19,4 @@ class TestSquash < Test::Unit::TestCase
     c = Neuronet::Squash.unsquash(b)
     assert_equal a.round(14), c.round(14)
   end
-  # rubocop: enable Metrics
 end

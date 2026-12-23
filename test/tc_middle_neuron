@@ -5,7 +5,7 @@ require 'test/unit'
 require 'neuronet'
 
 class TestMiddleNeuron < Test::Unit::TestCase
-  # rubocop: disable Metrics
+  # rubocop: disable-next Metrics
   def test_neuron
     a = Neuronet::MiddleNeuron.new
     refute a.respond_to? :set
@@ -28,5 +28,4 @@ class TestMiddleNeuron < Test::Unit::TestCase
     v = Neuronet::Squash.squash(v)
     assert_equal a.activation, v
   end
-  # rubocop: enable Metrics
 end
