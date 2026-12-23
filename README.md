@@ -12,11 +12,11 @@ Features perceptron, MLP, and deep feed forward networks.
 Uses a logistic squash function.
 
 ## INSTALL
+
+* Required Ruby version: `~> 4.0`
 ```console
 $ gem install neuronet
 ```
-* Required Ruby version: `>= 3.4`
-
 ## SYNOPSIS
 
 The library is meant to be read, but here are some quick bits:

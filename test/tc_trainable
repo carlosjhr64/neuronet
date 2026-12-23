@@ -27,8 +27,8 @@ class TestTrainable < Test::Unit::TestCase
     ].all? { it.instance_methods.include? :pivot })
   end
 
-  # rubocop: disable Style
   # Using CAPTURE it as a global cache
+  # rubocop: disable Style
   CAPTURE = []
   # rubocop: enable Style
 
