@@ -1,11 +1,11 @@
 Gem::Specification.new do |s|
   ## INFO ##
   s.name     = 'neuronet'
-  s.version  = '9.0.251116'
+  s.version  = '9.0.261223'
   s.homepage = 'https://github.com/carlosjhr64/neuronet'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'
-  s.date     = '2025-11-18'
+  s.date     = '2026-12-23'
   s.licenses = ['MIT']
   ## DESCRIPTION ##
   s.summary  = <<~SUMMARY
@@ -13,13 +13,14 @@ Gem::Specification.new do |s|
   SUMMARY
   s.description = <<~DESCRIPTION
     Library to create neural networks.
-    
+
     Features perceptron, MLP, and deep feed forward networks.
     Uses a logistic squash function.
   DESCRIPTION
   ## FILES ##
   s.require_paths = ['lib']
   s.files = %w[
+    .version
     CREDITS.md
     README.md
     lib/neuronet.rb
@@ -50,7 +51,6 @@ Gem::Specification.new do |s|
     lib/neuronet/squash.rb
     lib/neuronet/trainable.rb
   ]
-  
   ## REQUIREMENTS ##
-  s.required_ruby_version = '>= 3.4'
+  s.required_ruby_version = '~> 4.0', '>= 4.0.0'
 end
