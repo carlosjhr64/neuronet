@@ -43,6 +43,7 @@ activation
 actual
 actuals
 antithesis
+attenuate
 attr_accessor
 attr_reader
 autoload
@@ -56,6 +57,7 @@ blk
 bmax
 c
 class
+compress
 conn_idx
 connect
 connection
@@ -101,6 +103,7 @@ layers
 length
 line
 log
+logit
 map
 match
 middle_layer
@@ -124,6 +127,7 @@ other
 output_layer
 output_neuron
 output_size
+p
 pairs
 pivot
 pop
@@ -145,6 +149,7 @@ semi
 set
 shift
 shuffle
+sigmoid
 sign
 size
 sizes
@@ -161,6 +166,7 @@ to_a
 to_f
 to_i
 train
+uncompress
 unsquash
 update
 update_bias
@@ -177,5 +183,7 @@ write_header
 write_layer
 write_neuron
 writer
+x
+z
 zero
 zip
