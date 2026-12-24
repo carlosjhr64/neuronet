@@ -7,6 +7,8 @@ module Neuronet
   VERSION = '9.0.261224'
 
   autoload :Arrayable,          'neuronet/arrayable'
+  autoload :Import,             'neuronet/import'
+  autoload :Export,             'neuronet/export'
   autoload :Exportable,         'neuronet/exportable'
   autoload :Squash,             'neuronet/squash'
   autoload :Connection,         'neuronet/connection'

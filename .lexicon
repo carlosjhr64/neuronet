@@ -131,7 +131,6 @@ positive
 prefix
 previous
 private
-private_constant
 puts
 raise
 rand
