@@ -77,6 +77,7 @@ gets
 gets_data
 hidden_layers
 i
+idx
 import
 import_from_file
 include
@@ -112,6 +113,7 @@ new
 nil
 nju
 njus
+obj
 open
 other
 output_layer
