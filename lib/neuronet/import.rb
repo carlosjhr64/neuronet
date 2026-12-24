@@ -24,12 +24,6 @@ module Neuronet
       raise 'Sizes mismatch' unless sizes == @network.map(&:size)
     end
 
-    def read_layer(layer, layer_idx)
-      layer.each_with_index do |neuron, neuron_idx|
-        read_neuron(neuron, layer_idx, neuron_idx)
-      end
-    end
-
     def next_data
       while (line = @reader.gets)
         next if /\A\s*(?:#|\z)/.match?(line)
@@ -39,11 +33,9 @@ module Neuronet
       end
     end
 
-    def read_neuron(neuron, layer_idx, neuron_idx)
-      prefix = [layer_idx, neuron_idx]
-      neuron.bias = read_value('bias', prefix)
-      neuron.connections.each_with_index do |connection, conn_idx|
-        connection.weight = read_value('weight', [*prefix, conn_idx])
+    def read_layer(layer, layer_idx)
+      layer.each_with_index do |neuron, neuron_idx|
+        read_neuron(neuron, layer_idx, neuron_idx)
       end
     end
 
@@ -52,6 +44,14 @@ module Neuronet
       return value if indices == expected
 
       raise "bad #{kind} index: #{indices}, expected #{expected}"
+    end
+
+    def read_neuron(neuron, layer_idx, neuron_idx)
+      prefix = [layer_idx, neuron_idx]
+      neuron.bias = read_value('bias', prefix)
+      neuron.connections.each_with_index do |connection, conn_idx|
+        connection.weight = read_value('weight', [*prefix, conn_idx])
+      end
     end
   end
 end

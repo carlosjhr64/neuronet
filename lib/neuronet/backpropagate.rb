@@ -3,6 +3,18 @@
 module Neuronet
   # Backpropagate provides simple, clamp-limited weight/bias updates.
   module Backpropagate
+    def reset_backpropagated!
+      return unless @backpropagated
+
+      @backpropagated = false
+      connections.each { it.neuron.reset_backpropagated! }
+    end
+
+    def backpropagate!(error)
+      reset_backpropagated!
+      backpropagate(error)
+    end
+
     # Back-propagates errors, updating bias and connection weights.
     # Clamps updates to [-max, +max].
     # Recursively calls on connected neurons.
@@ -13,6 +25,8 @@ module Neuronet
       update_bias(error)
       update_connections(error)
     end
+
+    private
 
     # rubocop: disable Style/NestedTernaryOperator
     # :reek:UncommunicativeVariableName
@@ -35,18 +49,5 @@ module Neuronet
       end
     end
     # rubocop: enable Style/NestedTernaryOperator
-
-    # :reek:UncommunicativeVariableName
-    def reset_backpropagated!
-      return unless @backpropagated
-
-      @backpropagated = false
-      connections.each { |c| c.neuron.reset_backpropagated! }
-    end
-
-    def backpropagate!(error)
-      reset_backpropagated!
-      backpropagate(error)
-    end
   end
 end
