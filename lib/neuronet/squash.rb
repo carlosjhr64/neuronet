@@ -2,26 +2,24 @@
 
 module Neuronet
   # Squash provides logistic sigmoid function.
-  # rubocop: disable-next Naming/MethodParameterName
+  # rubocop:disable-next Naming/MethodParameterName
   # :reek:UncommunicativeParameterName
   module Squash
+    def self.attenuate(x) = 1.0 / (1.0 + x)
+    def self.compress(x)  = x / (1.0 + x)
+
     # Logistic sigmoid(squash): maps Real to (0, 1).
-    # category: sigmoid
-    def sigmoid(z) = z >= 0 ? attenuate(Math.exp(-z)) : compress(Math.exp(z))
+    def sigmoid(z)
+      z >= 0 ? Squash.attenuate(Math.exp(-z)) : Squash.compress(Math.exp(z))
+    end
     alias squash sigmoid
 
+    def self.uncompress(x) = x / (1.0 - x)
+
     # Inverse sigmoid, logit(unsquash): maps (0, 1) to Real.
-    # category: logit
-    def logit(p) = Math.log(uncompress(p))
+    def logit(p) = Math.log(Squash.uncompress(p))
     alias unsquash logit
 
-    # category: auxiliaries
-    def attenuate(x)  = 1.0 / (1.0 + x)
-    def compress(x)   = x / (1.0 + x)
-    def uncompress(x) = x / (1.0 - x)
-
-    module_function :squash, :unsquash,
-                    :sigmoid, :logit,
-                    :compress, :uncompress, :attenuate
+    module_function :squash, :unsquash, :sigmoid, :logit
   end
 end
