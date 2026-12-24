@@ -3,7 +3,7 @@
 # Neuronet
 # :reek:IrresponsibleModule
 module Neuronet
-  VERSION = '9.0.261223'
+  VERSION = '9.0.261224'
 
   autoload :Arrayable,          'neuronet/arrayable'
   autoload :Exportable,         'neuronet/exportable'

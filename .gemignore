@@ -5,6 +5,7 @@
   (examples/)      | # Exclude Git page demos:
   (img/)           |
   (\w+\.gemspec)   | # Exclude development and repo maintenance files:
+  (dependencies\.) |
   (Gemfile)        |
   (History\.)      |
   (pkg/)           |
