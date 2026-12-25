@@ -5,6 +5,8 @@ module Neuronet
   module NoisyBackpropagate
     include Backpropagate
 
+    private
+
     def update_bias(error)
       self.bias = Config.clamp_bias(bias + (error * (rand + rand)))
     end
