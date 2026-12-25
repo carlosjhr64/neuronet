@@ -52,7 +52,9 @@ def das_puts(msg, out = $stdout, color: :blue)
 end
 
 # Squash
-W = ->(x) { 1.0 / (1.0 + Math.exp(-x)) }
+W2 = ->(x) { 1.0 / (1.0 + x) }
+W1 = ->(x) { x / (1.0 + x) }
+W = ->(z) { z >= 0 ? W2[Math.exp(-z)] : W1[Math.exp(z)] }
 ### We don't un-squash anymore:
 ## Un-squash
 # M = ->(y) { Math.log(y / (1.0 - y)) }
