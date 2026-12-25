@@ -16,9 +16,8 @@ module Neuronet
       neuron.backpropagate!(error / nju)
     end
 
-    # :reek:TooManyStatements
+    # :reek:TooManyStatements :reek:UtilityFunction
     # :reek:UncommunicativeVariableName
-    # :reek:UtilityFunction
     def pivot(errors)
       error = index = 0.0
       errors.each_with_index do |e, i|
@@ -30,8 +29,7 @@ module Neuronet
       [error, index]
     end
 
-    # :reek:NestedIterators
-    # :reek:UncommunicativeVariableName
+    # :reek:NestedIterators :reek:UncommunicativeVariableName
     def sum_of_squared_errors(pairs)
       pairs.sum do |inputs, targets|
         actuals = self * inputs
