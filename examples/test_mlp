@@ -1,6 +1,11 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Verifies Neuronet::MLP forward propagation on a 2-2-2 network (a,b -> c,d ->
+# e,f). Assigns random inputs, biases, and weights, runs `set`/`update`/
+# `values`, then independently computes the same forward pass step by step
+# with a local sigmoid and checks that both outputs match to 16 decimal places.
+
 require 'colorize'
 require 'neuronet'
 
