@@ -1,6 +1,11 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Verifies Neuronet::Deep forward propagation on a 2-2-2 network (a,b -> c,d ->
+# e,f). Assigns random inputs, biases, and weights, runs `set`/`update`/
+# `values`, then independently computes the same forward pass step by step
+# with a local sigmoid and checks that both outputs match to 16 decimal places.
+
 require 'colorize'
 require 'neuronet'
 
@@ -52,7 +57,9 @@ def das_puts(msg, out = $stdout, color: :blue)
 end
 
 # Squash
-W = ->(x) { 1.0 / (1.0 + Math.exp(-x)) }
+W2 = ->(x) { 1.0 / (1.0 + x) }
+W1 = ->(x) { x / (1.0 + x) }
+W = ->(z) { z >= 0 ? W2[Math.exp(-z)] : W1[Math.exp(z)] }
 ### We don't un-squash anymore:
 ## Un-squash
 # M = ->(y) { Math.log(y / (1.0 - y)) }
