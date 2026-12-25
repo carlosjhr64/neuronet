@@ -30,7 +30,8 @@ module Neuronet
 
     # Sums two corresponding input neurons above each neuron in the layer.
     # Input should be twice the size of the layer.
-    # :reek:FeatureEnvy :reek:TooManyStatements :reek:UncommunicativeVariableName
+    # :reek:FeatureEnvy :reek:TooManyStatements
+    # :reek:UncommunicativeVariableName
     def synthesis(sign = 1.0)
       semi = sign * WONE / 2.0
       each_with_index do |neuron, index|
