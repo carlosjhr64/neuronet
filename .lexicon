@@ -48,14 +48,11 @@ attr_accessor
 attr_reader
 autoload
 average
-b
 backpropagate
 backpropagated
 bias
 bias_clamp
 blk
-bmax
-c
 clamp
 clamp_bias
 clamp_weight
@@ -134,7 +131,6 @@ p
 pairs
 pivot
 pop
-positive
 prefix
 previous
 private
@@ -178,10 +174,8 @@ upto
 value
 values
 verify_header
-w
 weight
 weight_clamp
-wmax
 write_header
 write_layer
 write_neuron
