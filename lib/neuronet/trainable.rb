@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Neuronet
-  # Trainable adds error backpropagation and training.
+  # Trainable adds error back-propagation and training.
   module Trainable
     def pairs(pairs, nju: expected_nju)
       pairs.shuffle.each { |inputs, targets| train(inputs, targets, nju:) }
