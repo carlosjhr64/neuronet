@@ -56,6 +56,9 @@ bias_clamp
 blk
 bmax
 c
+clamp
+clamp_bias
+clamp_weight
 class
 compress
 conn_idx

@@ -16,7 +16,7 @@ module Neuronet
     end
 
     # Back-propagates errors, updating bias and connection weights.
-    # Clamps updates to [-max, +max].
+    # Clamps updates.
     # Recursively calls on connected neurons.
     def backpropagate(error)
       return if @backpropagated
@@ -28,26 +28,18 @@ module Neuronet
 
     private
 
-    # rubocop: disable Style/NestedTernaryOperator
-    # :reek:UncommunicativeVariableName
     def update_bias(error)
-      bmax = Config.bias_clamp
-      b = bias + error
-      self.bias = b.abs > bmax ? (b.positive? ? bmax : -bmax) : b
+      self.bias = Config.clamp_bias(bias + error)
     end
 
     # :reek:FeatureEnvy
-    # :reek:TooManyStatements
-    # :reek:UncommunicativeVariableName
     def update_connections(error)
-      wmax = Config.weight_clamp
-      connections.each do |c|
-        n = c.neuron
-        w = c.weight + (n.activation * error)
-        c.weight = w.abs > wmax ? (w.positive? ? wmax : -wmax) : w
-        n.backpropagate(error)
+      connections.each do |connection|
+        neuron = connection.neuron
+        weight = connection.weight + (neuron.activation * error)
+        connection.weight = Config.clamp_weight(weight)
+        neuron.backpropagate(error)
       end
     end
-    # rubocop: enable Style/NestedTernaryOperator
   end
 end
