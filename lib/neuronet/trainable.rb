@@ -4,7 +4,7 @@ module Neuronet
   # Trainable adds error back-propagation and training.
   module Trainable
     def pairs(pairs, nju: expected_nju)
-      pairs.shuffle.each { |inputs, targets| train(inputs, targets, nju:) }
+      pairs.each { |inputs, targets| train(inputs, targets, nju:) }
     end
 
     # :reek:TooManyStatements

@@ -148,7 +148,6 @@ run
 semi
 set
 shift
-shuffle
 sigmoid
 sign
 size
