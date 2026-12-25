@@ -1,11 +1,11 @@
 Gem::Specification.new do |s|
   ## INFO ##
   s.name     = 'neuronet'
-  s.version  = '9.0.261224'
+  s.version  = '9.0.261225'
   s.homepage = 'https://github.com/carlosjhr64/neuronet'
   s.author   = 'CarlosJHR64'
   s.email    = 'carlosjhr64@gmail.com'
-  s.date     = '2026-12-24'
+  s.date     = '2026-12-25'
   s.licenses = ['MIT']
   ## DESCRIPTION ##
   s.summary  = <<~SUMMARY
@@ -29,8 +29,10 @@ Gem::Specification.new do |s|
     lib/neuronet/config.rb
     lib/neuronet/connection.rb
     lib/neuronet/deep.rb
+    lib/neuronet/export.rb
     lib/neuronet/exportable.rb
     lib/neuronet/feed_forward.rb
+    lib/neuronet/import.rb
     lib/neuronet/input_layer.rb
     lib/neuronet/input_neuron.rb
     lib/neuronet/layer.rb

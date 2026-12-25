@@ -173,7 +173,7 @@ GEM
     regexp_parser (2.13.4)
     reline (0.8.0)
       io-console (~> 0.9)
-    rexml (3.5.2)
+    rexml (3.5.3)
     ripper-tags (1.0.2)
     rouge (5.1.0)
       strscan (~> 3.1)

@@ -4,7 +4,7 @@
 # This file's responsibility is to state the version of the gem, and to
 # list the library files it will auto-load for the user.
 module Neuronet
-  VERSION = '9.0.261224'
+  VERSION = '9.0.261225'
 
   autoload :Arrayable,          'neuronet/arrayable'
   autoload :Import,             'neuronet/import'
