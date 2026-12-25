@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Neuronet
-  # FeedForward is a fully connected neural network with >= 3 layers.
+  # FeedForward is a feed forward multilayer(>=3) network with
+  # each layer connected to the next layer below.
   class FeedForward
     # [NetwordStats](network_stats.rb)
     include NetworkStats

@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 module Neuronet
-  # Feed Forward
+  # Deep is a feed forward multilayer(>=3) network with
+  # each layer connected to the next layer below...
+  # Top-most being the output layer and input being the bottom-most layer.
   class Deep
     include NetworkStats
     include Exportable
