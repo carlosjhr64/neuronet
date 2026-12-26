@@ -212,12 +212,13 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    wile (0.10.261215)
+    wile (0.11.261226)
       colora (~> 2.0, >= 2.0.261215)
       colorize (~> 1.1, >= 1.1.0)
       cucumber (~> 12.0, >= 12.0.1)
       help_parser (~> 10.0, >= 10.0.261206)
       parser (~> 3.3, >= 3.3.14)
+      prism (~> 2.3, >= 2.3.0)
       reek (~> 6.6, >= 6.6.0)
       ripper-tags (~> 1.0, >= 1.0.2)
       rubocop (~> 1.93, >= 1.93.0)
@@ -225,7 +226,7 @@ GEM
       tmuxinator (~> 3.4, >= 3.4.3)
     wirb (3.0.0)
       paint (>= 0.9, < 4.0)
-    yard (0.9.47)
+    yard (0.9.49)
     zeitwerk (2.8.3)
 
 PLATFORMS
