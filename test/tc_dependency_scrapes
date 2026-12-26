@@ -11,8 +11,8 @@ class TestDependencyScrapes < Test::Unit::TestCase
   OS_DIRECTIVE = /^\s*#\s*wile:\s*os\b/
   VALID_OS_DIRECTIVE = /^\s*# wile: os `\w[-\w.]*(,\w[-\w.]*)*`( permit)?$/
   DOUBLE_QUOTE_REQUIRE = /\brequire(_relative)?\s*"/
-  AUTOLOAD_CONST = /\bautoload\s+['"][A-Z]/
-  AUTOLOAD_DOUBLE_QUOTE = /\bautoload\s+:\w+,\s*"/
+  AUTOLOAD_CONST = /\bautoload(_relative)?\s+['"][A-Z]/
+  AUTOLOAD_DOUBLE_QUOTE = /\bautoload(_relative)?\s+:\w+,\s*"/
 
   def test_require_lines
     errors = ruby_files.flat_map { check_file(it) }
@@ -20,11 +20,10 @@ class TestDependencyScrapes < Test::Unit::TestCase
   end
 
   def test_valid_lines
-    assert_nil chk("require 'json'")
-    assert_nil chk("require_relative 'test_helper'")
-    assert_nil chk('require_relative "tasks/\#{task}"')
-    assert_nil chk("autoload :JSON, 'json'")
-    assert_nil chk("autoload :Run, File.join(__dir__, 'run')")
+    ["require 'json'", "require_relative 'test_helper'",
+     'require_relative "tasks/\#{task}"', "autoload :JSON, 'json'",
+     "autoload_relative :Run, 'wile/run'",
+     'autoload_relative :Foo, "autoloads/\#{name}"'].each { assert_nil chk(it) }
   end
 
   def test_valid_directive_lines
@@ -39,8 +38,7 @@ class TestDependencyScrapes < Test::Unit::TestCase
     assert_match 'must use single quotes', chk('require "json"')
     assert_match 'must use single quotes', chk('require_relative "test_helper"')
     assert_match 'must use single quotes', chk('# wile: require "tmuxinator"')
-    assert_match "must not contain '/'",
-                 chk("# wile: require 'irbtools/configure'")
+    assert_match "must not contain '/'", chk("# wile: require 'foo/bar'")
     assert_match 'malformed', chk('# wile: require tmuxinator')
     assert_match 'malformed', chk("#   wile:   require   'colora'")
     assert_match 'malformed', chk("# wile: require 'reek, rubocop'")
@@ -56,8 +54,11 @@ class TestDependencyScrapes < Test::Unit::TestCase
   end
 
   def test_invalid_autoload_lines
-    assert_match 'constant must be a symbol', chk("autoload 'JSON', 'json'")
+    msg = 'constant must be a symbol'
+    assert_match msg, chk("autoload 'JSON', 'json'")
+    assert_match msg, chk("autoload_relative 'Run', 'wile/run'")
     assert_match 'must use single quotes', chk('autoload :JSON, "json"')
+    assert_match 'must use single quotes', chk('autoload_relative :A, "a"')
   end
 
   private
@@ -93,7 +94,7 @@ class TestDependencyScrapes < Test::Unit::TestCase
       return if line.include?('#{')
 
       "#{filename}:#{lineno}: require must use single quotes: #{line.strip}"
-    elsif line.match?(/\bautoload\b/)
+    elsif line.match?(/\bautoload(_relative)?\b/)
       check_autoload(filename, lineno, line)
     end
   end

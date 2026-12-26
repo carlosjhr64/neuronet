@@ -22,6 +22,17 @@ module Test
     class TestCase
       FAULT_ONLY = ARGV.include?('--progress-style=fault-only')
 
+      class << self
+        attr_reader :ruby_version, :ruby_version_floor
+
+        def startup
+          @ruby_version = File.read('.ruby-version').strip if
+            File.exist?('.ruby-version')
+          @ruby_version_floor = File.read('.ruby-version-floor').strip if
+            File.exist?('.ruby-version-floor')
+        end
+      end
+
       # :reek:UtilityFunction
       def bang_ruby?(filename)
         return false if /\.\w*$/.match?(filename) ||
@@ -56,6 +67,10 @@ module Test
                       .select { File.file?(it) }
                       .select { ruby?(it) }
       end
+
+      def ruby_version = self.class.ruby_version
+
+      def ruby_version_floor = self.class.ruby_version_floor
     end
   end
 end

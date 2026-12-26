@@ -212,7 +212,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    wile (0.10.261223)
+    wile (0.10.261215)
       colora (~> 2.0, >= 2.0.261215)
       colorize (~> 1.1, >= 1.1.0)
       cucumber (~> 12.0, >= 12.0.1)
@@ -243,4 +243,4 @@ DEPENDENCIES
   wile
 
 BUNDLED WITH
-  4.1.2
+  4.1.4

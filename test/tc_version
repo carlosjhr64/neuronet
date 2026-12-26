@@ -10,9 +10,9 @@ class TestVersion < Test::Unit::TestCase
   end
 
   def self.startup
+    super
     @grep_version = Dir.glob(['lib/*.rb', 'lib/*/version.rb']).lazy
-                       .filter_map { File.read(it)[/\d+\.\d+\.\d+/] }
-                       .first
+                       .filter_map { File.read(it)[/\d+\.\d+\.\d+/] }.first
 
     if File.exist?('.version')
       @version = File.read('.version').chomp
@@ -61,28 +61,28 @@ class TestVersion < Test::Unit::TestCase
 
     content = File.read(readme)
     assert_equal(version, content[/\d+\.\d+\.\d+/])
-    ruby_version = RUBY_VERSION.split('.').first(2).join('.')
-    assert_equal(ruby_version, content[/Ruby version:.*?(\d+\.\d+)/, 1])
+    return unless ruby_version_floor
+
+    floor = ruby_version_floor.split('.').first(2).join('.')
+    assert_equal(floor, content[/Ruby version:.*?(\d+\.\d+)/, 1])
   end
 
   def test_ruby_version
-    return unless File.exist?('.ruby-version')
+    return unless ruby_version
 
-    content = File.read('.ruby-version').strip
-    assert_match(/\A\d+\.\d+\.\d+\z/, content)
+    assert_match(/\A\d+\.\d+\.\d+\z/, ruby_version)
   end
 
   def test_ruby_version_floor
-    return unless File.exist?('.ruby-version-floor')
+    return unless ruby_version_floor
 
-    floor = File.read('.ruby-version-floor').strip
-    assert_match(/\A\d+\.\d+(\.\d+)?\z/, floor)
+    assert_match(/\A\d+\.\d+(\.\d+)?\z/, ruby_version_floor)
     active = Gem::Version.new(RUBY_VERSION)
-    assert_operator(Gem::Version.new(floor), :<=, active)
-    return unless File.exist?('.ruby-version')
+    assert_operator(Gem::Version.new(ruby_version_floor), :<=, active)
+    return unless ruby_version
 
-    pinned = Gem::Version.new(File.read('.ruby-version').strip)
-    assert_operator(Gem::Version.new(floor), :<=, pinned)
+    pinned = Gem::Version.new(ruby_version)
+    assert_operator(Gem::Version.new(ruby_version_floor), :<=, pinned)
   end
 
   private
