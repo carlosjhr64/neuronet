@@ -15,7 +15,8 @@ module Neuronet
     def update_connections(error)
       connections.each do |connection|
         neuron = connection.neuron
-        weight = connection.weight + (neuron.activation * error * (rand + rand))
+        weight = connection.weight +
+                 (neuron.activation * error * Math.sqrt(rand + rand))
         connection.weight = Config.clamp_weight(weight)
         neuron.backpropagate(error)
       end

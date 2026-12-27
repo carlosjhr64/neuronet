@@ -16,7 +16,7 @@ HELP
 
 require 'neuronet'
 
-# rubocop: disable Layout, Style
+# rubocop: disable-next Layout, Style
 PAIRS = [
   # More than enough to prove it can do Boolean Logic...
   # Inputs  FALSE   OR  NOR  XOR  AND NAND TRUE    A   ¬A    B   ¬B  A→B  B→A ¬A∧B A∧¬B XNOR
@@ -24,8 +24,7 @@ PAIRS = [
   [[-1,  1], [ -1,   1,  -1,   1,  -1,   1,   1,  -1,   1,   1,  -1,   1,  -1,   1,  -1,  -1]],
   [[ 1, -1], [ -1,   1,  -1,   1,  -1,   1,   1,   1,  -1,  -1,   1,  -1,   1,  -1,   1,  -1]],
   [[ 1,  1], [ -1,   1,  -1,  -1,   1,  -1,   1,   1,  -1,   1,  -1,   1,   1,  -1,  -1,   1]],
-].freeze
-# rubocop: enable Layout, Style
+]
 
 # Verify we have all possible combinations in PAIRS.
 # Many tests just sanity checks:
@@ -57,6 +56,7 @@ def verify_pairs!
 end
 verify_pairs!
 
+# rubocop: disable-next Metrics/MethodLength
 def benchmarking(ffn)
   iterations = 0
   start = Time.now
@@ -85,6 +85,7 @@ def new_ffn
   ffn
 end
 
+# rubocop: disable-next Metrics/MethodLength
 def remove_outliers(times)
   outliers = []
   n = Math.sqrt(times.size - 1).round
@@ -135,13 +136,12 @@ def avg_stdev(times)
   [mean, stdev]
 end
 
-def ffn_nju_final_report(times, ffn)
+def ffn_nju_final_report(times)
   outliers = remove_outliers(times)
   size = times.size
   t_avg, t_stdev = avg_stdev(times)
   t_avg_stdev = t_stdev / Math.sqrt(size)
-  # rubocop: disable-next Layout
-  print "Outliers: "
+  print 'Outliers: '
   puts outliers.sort.map { it.round(2) }.join(', ')
   puts "Avg(of #{size}) times: #{t_avg.round(2)} ± #{t_avg_stdev.round(2)}(1σ̄)"
 end
@@ -158,12 +158,15 @@ times = []
 ffn = nil
 TRIALS.times do
   ffn = new_ffn
-  t = benchmarking(ffn) { ffn.pairs(PAIRS, nju: NJU) }
+  t = benchmarking(ffn) do
+    PAIRS.shuffle!
+    ffn.pairs(PAIRS, nju: NJU)
+  end
   times << t
 end
 
 if times.size > 9
   puts
-  ffn_nju_final_report(times, ffn)
+  ffn_nju_final_report(times)
 end
 puts
