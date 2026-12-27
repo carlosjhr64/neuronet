@@ -57,7 +57,7 @@ def verify_pairs!
 end
 verify_pairs!
 
-def benchmarking(ffn, msg)
+def benchmarking(ffn)
   iterations = 0
   start = Time.now
   while PAIRS.any? { |inp, tar| (ffn * inp).map { it.round(1) } != tar }
@@ -66,8 +66,9 @@ def benchmarking(ffn, msg)
   end
   elapsed = Time.now - start
   ips = iterations / elapsed
+  avg, min, max = ffn_nju_avg_min_max(ffn)
   # rubocop: disable-next Layout
-  puts "#{msg}  Time: #{elapsed.round(2)}  Iterations: #{iterations}  I/T: #{ips.round}"
+  puts "* Time: #{elapsed.round(2)}  Iterations: #{iterations}  I/T: #{ips.round}  Nju: #{avg}(#{min},#{max})"
   elapsed
 end
 
@@ -85,11 +86,21 @@ def new_ffn
 end
 
 def remove_outliers(times)
+  outliers = []
   n = Math.sqrt(times.size - 1).round
-  n.times do
+  i = Math.sqrt(n).to_i
+  j = n - i
+  i.times do
+    min = times.min
+    outliers.push min
+    times.delete(min)
+  end
+  j.times do
     max = times.max
+    outliers.push max
     times.delete(max)
   end
+  outliers
 end
 
 def ffn_nju_avg_min_max(ffn)
@@ -125,17 +136,14 @@ def avg_stdev(times)
 end
 
 def ffn_nju_final_report(times, ffn)
-  puts "Used NJU = #{NJU}"
-  avg, min, max = ffn_nju_avg_min_max(ffn)
-  puts "Last Nju Avg(Min, Max): #{avg}(#{min}, #{max})"
-  return if times.size < 10
-
-  remove_outliers(times)
+  outliers = remove_outliers(times)
   size = times.size
   t_avg, t_stdev = avg_stdev(times)
   t_avg_stdev = t_stdev / Math.sqrt(size)
   # rubocop: disable-next Layout
-  puts "Avg(best #{size}) times: #{t_avg.round(2)} ± #{t_avg_stdev.round(2)}(1σ̄)"
+  print "Outliers: "
+  puts outliers.sort.map { it.round(2) }.join(', ')
+  puts "Avg(of #{size}) times: #{t_avg.round(2)} ± #{t_avg_stdev.round(2)}(1σ̄)"
 end
 
 puts
@@ -150,10 +158,12 @@ times = []
 ffn = nil
 TRIALS.times do
   ffn = new_ffn
-  t = benchmarking(ffn, '*') { ffn.pairs(PAIRS, nju: NJU) }
+  t = benchmarking(ffn) { ffn.pairs(PAIRS, nju: NJU) }
   times << t
 end
 
-puts
-ffn_nju_final_report(times, ffn)
+if times.size > 9
+  puts
+  ffn_nju_final_report(times, ffn)
+end
 puts
