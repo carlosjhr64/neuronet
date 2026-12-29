@@ -30,16 +30,14 @@ module Neuronet
     # See the [wiki](https://github.com/carlosjhr64/neuronet/wiki)
     # See also test/tc_epsilon:
     #     https://github.com/carlosjhr64/neuronet/blob/master/test/tc_epsilon
-    # rubocop:disable-next Metrics/AbcSize
     # :reek:UncommunicativeVariableName
     def nju
       return 0.0 if connections.empty?
 
       mju + connections.sum do |connection|
         n = connection.neuron
-        if (n_nju = n.nju).zero? || (a = n.activation).zero? || a >= 1.0
-          next 0.0
-        end
+        next 0.0 unless (a = n.activation).between?(0.0, 1.0) &&
+                        (n_nju = n.nju).positive?
 
         connection.weight * a * (1.0 - a) * n_nju
       end

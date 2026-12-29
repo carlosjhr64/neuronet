@@ -41,7 +41,7 @@ GEM
       cucumber-gherkin (> 36, < 43)
       cucumber-messages (> 31, < 35)
       cucumber-tag-expressions (> 6, < 12)
-    cucumber-cucumber-expressions (20.2.0)
+    cucumber-cucumber-expressions (20.3.0)
       bigdecimal
     cucumber-gherkin (42.0.1)
       cucumber-messages (>= 34, < 35)
@@ -155,7 +155,7 @@ GEM
     prism (2.3.0-x86_64-linux-gnu)
     racc (1.8.1)
     rainbow (3.1.1)
-    rbs (4.4.0)
+    rbs (4.4.1)
       logger
       prism (>= 1.6.0)
       tsort
@@ -204,10 +204,10 @@ GEM
       memoist3 (~> 1.0.0)
     test-unit (3.8.0)
       power_assert
-    thor (1.4.0)
-    tmuxinator (3.4.4)
+    thor (1.5.0)
+    tmuxinator (3.5.0)
       erubi (~> 1.13)
-      thor (~> 1.4.0)
+      thor (>= 1.4, < 2)
     tsort (0.2.0)
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
@@ -227,7 +227,7 @@ GEM
     wirb (3.0.0)
       paint (>= 0.9, < 4.0)
     yard (0.9.49)
-    zeitwerk (2.8.3)
+    zeitwerk (2.8.4)
 
 PLATFORMS
   x86_64-linux
