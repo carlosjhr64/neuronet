@@ -1,0 +1,167 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'help_parser'
+
+OPTIONS = HelpParser['0.0.0', <<~HELP]
+  Usage:
+    gradient_descent [:options+]
+  Options:
+    --rate=FLOAT
+    --trials=NUMBER
+  Types:
+    FLOAT   /^\\d+\\.\\d+$/
+    NUMBER  /^\\d+$/
+HELP
+
+require 'neuronet'
+
+# rubocop: disable-next Layout, Style
+PAIRS = [
+  # More than enough to prove it can do Boolean Logic...
+  # Inputs  FALSE   OR  NOR  XOR  AND NAND TRUE    A   ¬A    B   ¬B  A→B  B→A ¬A∧B A∧¬B XNOR
+  [[-1, -1], [ -1,  -1,   1,  -1,  -1,   1,   1,  -1,   1,  -1,   1,   1,   1,  -1,  -1,   1]],
+  [[-1,  1], [ -1,   1,  -1,   1,  -1,   1,   1,  -1,   1,   1,  -1,   1,  -1,   1,  -1,  -1]],
+  [[ 1, -1], [ -1,   1,  -1,   1,  -1,   1,   1,   1,  -1,  -1,   1,  -1,   1,  -1,   1,  -1]],
+  [[ 1,  1], [ -1,   1,  -1,  -1,   1,  -1,   1,   1,  -1,   1,  -1,   1,   1,  -1,  -1,   1]],
+]
+
+# Verify we have all possible combinations in PAIRS.
+# Many tests just sanity checks:
+# rubocop: disable-next Metrics
+def verify_pairs!
+  raise unless PAIRS.size == 4 # 2**2
+
+  inputs = PAIRS.map(&:first)
+  raise unless inputs.size == 4
+  raise unless inputs.all? { it.size == 2 }
+  raise unless inputs.uniq.size == 4 # all unique inputs
+
+  outputs = PAIRS.map(&:last)
+  raise unless outputs.size == 4
+  raise unless outputs.all? { it.size == 16 } # 2**4
+  raise unless outputs.uniq.size == 4 # all unique outputs
+
+  columns = []
+  0.upto(15) do |j|
+    column = []
+    0.upto(3) do |i|
+      column << outputs[i][j]
+    end
+    columns << column
+  end
+  raise unless columns.size == 16
+  raise unless columns.all? { it.size == 4 }
+  raise unless columns.uniq.size == 16 # all unique columns
+end
+verify_pairs!
+
+# rubocop: disable-next Metrics/MethodLength
+def benchmarking(ffn)
+  iterations = 0
+  start = Time.now
+  while PAIRS.any? { |inp, tar| (ffn * inp).map { it.round(1) } != tar }
+    yield
+    iterations += 1
+  end
+  elapsed = Time.now - start
+  ips = iterations / elapsed
+  avg, min, max = ffn_nju_avg_min_max(ffn)
+  # rubocop: disable-next Layout
+  puts "* Time: #{elapsed.round(3)}  Iterations: #{iterations}  I/T: #{ips.round}  Nju: #{avg}(#{min},#{max})"
+  elapsed
+end
+
+def new_ffn
+  # I don't think this is a minimal network for the problem.
+  # I just want to test the deep gradient-descent algorithm.
+  ffn = Neuronet::Deep.new(2, 4, 8, 16)
+  ffn.extend(Neuronet::GradientDescent)
+  ffn.randomize!
+end
+
+# rubocop: disable-next Metrics/MethodLength
+def remove_outliers(times)
+  outliers = []
+  n = Math.sqrt(times.size - 1).round
+  i = Math.sqrt(n).to_i
+  j = n - i
+  i.times do
+    min = times.min
+    outliers.push min
+    times.delete(min)
+  end
+  j.times do
+    max = times.max
+    outliers.push max
+    times.delete(max)
+  end
+  outliers
+end
+
+def ffn_nju_avg_min_max(ffn)
+  njus = ffn.njus
+  avg = (njus.sum / njus.size).round(1)
+  min, max = njus.minmax.map { it.round(1) }
+  [avg, min, max]
+end
+
+def ffn_nju_initial_report
+  ffn = new_ffn
+  nju = ffn.expected_nju.round(1)
+  puts "Expected Nju: #{nju}"
+  avg, min, max = ffn_nju_avg_min_max(ffn)
+  puts "Initial Nju Avg(Min, Max): #{avg}(#{min}, #{max})"
+  [nju, max].max
+end
+
+# rubocop: disable-next Metrics
+def avg_stdev(times)
+  n = times.size
+  raise 'times.size must be at least 2' if n < 2
+
+  sum = 0.0
+  sum2 = 0.0
+  times.each do |time|
+    sum += time
+    sum2 += time * time
+  end
+  mean = sum / n
+  stdev = Math.sqrt((sum2 - ((sum * sum) / n)) / (n - 1))
+  [mean, stdev]
+end
+
+def final_report(times)
+  outliers = remove_outliers(times)
+  size = times.size
+  t_avg, t_stdev = avg_stdev(times)
+  t_avg_stdev = t_stdev / Math.sqrt(size)
+  print 'Outliers: '
+  puts outliers.sort.map { it.round(3) }.join(', ')
+  puts "Avg(of #{size}) times: #{t_avg.round(3)} ± #{t_avg_stdev.round(3)}(1σ̄)"
+end
+
+puts
+ffn_nju_initial_report
+RATE   = OPTIONS.rate&.to_f || 0.2
+TRIALS = OPTIONS.trials&.to_i || 36
+puts "Using RATE = #{RATE}"
+puts "Doing #{TRIALS} trials..."
+puts
+
+times = []
+ffn = nil
+TRIALS.times do
+  ffn = new_ffn
+  t = benchmarking(ffn) do
+    PAIRS.shuffle!
+    ffn.gd_pairs(PAIRS, rate: RATE)
+  end
+  times << t
+end
+
+if times.size > 9
+  puts
+  final_report(times)
+end
+puts
