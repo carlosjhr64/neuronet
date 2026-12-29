@@ -15,6 +15,7 @@ module Neuronet
   autoload :Config,             'neuronet/config'
   autoload :Backpropagate,      'neuronet/backpropagate'
   autoload :NoisyBackpropagate, 'neuronet/noisy_backpropagate'
+  autoload :GradientDescent,    'neuronet/gradient_descent'
   autoload :LayerPresets,       'neuronet/layer_presets'
   autoload :Trainable,          'neuronet/trainable'
   autoload :NeuronStats,        'neuronet/neuron_stats'

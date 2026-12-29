@@ -1,0 +1,146 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'test/unit'
+require 'neuronet'
+
+class TestGradientDescent < Test::Unit::TestCase
+  EPSILON = 1e-6
+
+  def test_randomize_breaks_symmetry
+    mlp = Neuronet::MLP.new(2, 4, 2).extend(Neuronet::GradientDescent)
+    assert_same mlp, mlp.randomize!
+    weights = all_weights(mlp)
+    assert(weights.any? { |weight| weight != 0.0 })
+    assert(weights.uniq.size > 1)
+    assert(all_biases(mlp).all?(&:zero?))
+  end
+
+  def test_randomize_respects_scale
+    mlp = Neuronet::MLP.new(2, 4, 2).extend(Neuronet::GradientDescent)
+    mlp.randomize!(scale: 0.1)
+    max_bound = 0.1 * Math.sqrt(6.0 / (2 + 4))
+    assert(all_weights(mlp).all? { |weight| weight.abs <= max_bound })
+  end
+
+  def test_exact_gradient_deep
+    net = Neuronet::Deep.new(2, 3, 3, 2).extend(Neuronet::GradientDescent)
+    verify_gradients(net, [0.7, -1.2], [1.5, -0.5])
+  end
+
+  def test_exact_gradient_feed_forward
+    net = Neuronet::FeedForward.new(2, 3, 2).extend(Neuronet::GradientDescent)
+    verify_gradients(net, [-0.4, 0.9], [0.8, -1.1])
+  end
+
+  def test_exact_gradient_perceptron
+    net = Neuronet::Perceptron.new(2, 2).extend(Neuronet::GradientDescent)
+    verify_gradients(net, [0.3, -0.8], [1.0, -0.2])
+  end
+
+  def test_clamps_updates
+    net = Neuronet::Perceptron.new(1, 1).extend(Neuronet::GradientDescent)
+    net.gd_train([0.0], [100.0], rate: 1.0)
+    assert_equal Neuronet::Config.bias_clamp, net.output_layer[0].bias
+  end
+
+  def test_xor_convergence
+    pairs = [
+      [[-1, -1], [-1]],
+      [[-1, 1], [1]],
+      [[1, -1], [1]],
+      [[1, 1], [-1]]
+    ]
+    mlp = Neuronet::MLP.new(2, 6, 1).extend(Neuronet::GradientDescent)
+    mlp.randomize!
+    3000.times { mlp.gd_pairs(pairs.shuffle, rate: 0.5) }
+    assert_operator mlp.sum_of_squared_errors(pairs), :<, 0.01
+  end
+
+  private
+
+  def all_biases(net)
+    net.to_a[1..].flat_map { |layer| layer.to_a.map(&:bias) }
+  end
+
+  def all_weights(net)
+    net.to_a[1..].flat_map do |layer|
+      layer.to_a.flat_map { |neuron| neuron.connections.map(&:weight) }
+    end
+  end
+
+  def loss(net, inputs, targets)
+    actuals = net * inputs
+    0.5 * targets.zip(actuals).sum { |target, actual| (target - actual)**2 }
+  end
+
+  # rubocop:disable-next Metrics
+  def numeric_gradients(net, inputs, targets)
+    grads = {}.compare_by_identity
+    net.to_a[1..].each do |layer|
+      layer.each do |neuron|
+        grads[neuron] = numeric_bias_grad(net, neuron, inputs, targets)
+        neuron.connections.each do |conn|
+          grads[conn] = numeric_weight_grad(net, conn, inputs, targets)
+        end
+      end
+    end
+    grads
+  end
+
+  def numeric_bias_grad(net, neuron, inputs, targets)
+    orig = neuron.bias
+    neuron.bias = orig + EPSILON
+    plus = loss(net, inputs, targets)
+    neuron.bias = orig - EPSILON
+    minus = loss(net, inputs, targets)
+    neuron.bias = orig
+    (plus - minus) / (2.0 * EPSILON)
+  end
+
+  def numeric_weight_grad(net, conn, inputs, targets)
+    orig = conn.weight
+    conn.weight = orig + EPSILON
+    plus = loss(net, inputs, targets)
+    conn.weight = orig - EPSILON
+    minus = loss(net, inputs, targets)
+    conn.weight = orig
+    (plus - minus) / (2.0 * EPSILON)
+  end
+
+  # rubocop:disable-next Metrics
+  def verify_gradients(net, inputs, targets)
+    net.randomize!
+    net.to_a[1..].each { |layer| layer.each { it.bias = rand(-0.5..0.5) } }
+    expected = numeric_gradients(net, inputs, targets)
+    before = snapshot(net)
+    rate = 0.01
+    net.gd_train(inputs, targets, rate:)
+    assert_gradients_match(net, before, expected, rate)
+  end
+
+  def snapshot(net)
+    values = {}.compare_by_identity
+    net.to_a[1..].each do |layer|
+      layer.each do |neuron|
+        values[neuron] = neuron.bias
+        neuron.connections.each { |conn| values[conn] = conn.weight }
+      end
+    end
+    values
+  end
+
+  # rubocop:disable-next Metrics
+  def assert_gradients_match(net, before, expected, rate)
+    net.to_a[1..].each do |layer|
+      layer.each do |neuron|
+        actual = -(neuron.bias - before[neuron]) / rate
+        assert_in_delta expected[neuron], actual, 1e-6
+        neuron.connections.each do |conn|
+          actual = -(conn.weight - before[conn]) / rate
+          assert_in_delta expected[conn], actual, 1e-6
+        end
+      end
+    end
+  end
+end
