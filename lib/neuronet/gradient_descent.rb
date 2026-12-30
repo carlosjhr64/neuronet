@@ -20,6 +20,18 @@ module Neuronet
       pairs.each { |inputs, targets| gd_train(inputs, targets, rate:) }
     end
 
+    # :reek:FeatureEnvy
+    def self.randomize_neuron(neuron, bound)
+      neuron.bias = 0.0
+      neuron.connections.each do |connection|
+        connection.weight = Config.clamp_weight(rand(-bound..bound))
+      end
+    end
+
+    def self.randomize_layer(layer, bound)
+      layer.each { |neuron| randomize_neuron(neuron, bound) }
+    end
+
     # Initializes weights with Xavier/Glorot uniform random values (scaled
     # by `scale`) and resets biases to 0.0 to break symmetry.
     def randomize!(scale: 1.0)
@@ -28,18 +40,6 @@ module Neuronet
         GradientDescent.randomize_layer(layer, bound)
       end
       self
-    end
-
-    def self.randomize_layer(layer, bound)
-      layer.each { |neuron| randomize_neuron(neuron, bound) }
-    end
-
-    # :reek:FeatureEnvy
-    def self.randomize_neuron(neuron, bound)
-      neuron.bias = 0.0
-      neuron.connections.each do |connection|
-        connection.weight = Config.clamp_weight(rand(-bound..bound))
-      end
     end
   end
 
