@@ -1,6 +1,6 @@
 # Neuronet
 
-* [VERSION 9.1.261229](https://github.com/carlosjhr64/neuronet/releases)
+* [VERSION 9.1.261230](https://github.com/carlosjhr64/neuronet/releases)
 * [github](https://www.github.com/carlosjhr64/neuronet)
 * [rubygems](https://rubygems.org/neuronet)
 
